@@ -1,6 +1,9 @@
-const PropertyDetail = () => {
-  console.log("PROPERTY DETAIL");
-  return <div>PROPERTY DETAIL</div>;
+import { Container } from "@mui/material";
+import type { NextPage } from "next";
+import withLayoutBasic from "../../libs/components/layout/LayoutBasic";
+
+const PropertyDetail: NextPage = () => {
+  return <Container>PROPERTY DETAIL</Container>;
 };
 
-export default PropertyDetail;
+export default withLayoutBasic(PropertyDetail);
