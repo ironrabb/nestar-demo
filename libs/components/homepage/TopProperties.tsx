@@ -1,57 +1,107 @@
-import React, { useState } from "react";
-import { Stack, Box } from "@mui/material";
-import WestIcon from "@mui/icons-material/West";
-import EastIcon from "@mui/icons-material/East";
-import { Swiper, SwiperSlide } from "swiper/react";
-import TopPropertyCard from "./TopPropertyCard";
+import React, { useState } from 'react';
+import { Stack, Box } from '@mui/material';
+import useDeviceDetect from '../../hooks/useDeviceDetect';
+import WestIcon from '@mui/icons-material/West';
+import EastIcon from '@mui/icons-material/East';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay, Navigation, Pagination } from 'swiper';
+import TopPropertyCard from './TopPropertyCard';
+import { PropertiesInquiry } from '../../types/property/property.input';
+import { Property } from '../../types/property/property';
 
-const TopProperties = ({
-  initialInput = [1, 2, 3, 4, 5, 6, 7],
-  ...props
-}: any) => {
-  const [topProperties, setTopProperties] = useState<number[]>(initialInput);
+interface TopPropertiesProps {
+	initialInput: PropertiesInquiry;
+}
 
-  return (
-    <Stack className={"top-properties"}>
-      <Stack className={"container"}>
-        <Stack className={"info-box"}>
-          <Box className={"left"}>
-            <span>Top properties</span>
-            <p>Check out our Top Properties</p>
-          </Box>
-          <Box className={"right"}>
-            <div className={"pagination-box"}>
-              <WestIcon className={"swiper-top-prev"} />
-              <div className={"swiper-top-pagination"}></div>
-              <EastIcon className={"swiper-top-next"} />
-            </div>
-          </Box>
-        </Stack>
-        <Stack className={"card-box"}>
-          <Swiper
-            className={"top-property-swiper"}
-            slidesPerView={"auto"}
-            spaceBetween={15}
-            navigation={{
-              nextEl: ".swiper-top-next",
-              prevEl: ".swiper-top-prev",
-            }}
-            pagination={{
-              el: ".swiper-top-pagination",
-            }}
-          >
-            {topProperties.map((property, index) => {
-              return (
-                <SwiperSlide className={"top-property-slide"} key={index}>
-                  <TopPropertyCard />
-                </SwiperSlide>
-              );
-            })}
-          </Swiper>
-        </Stack>
-      </Stack>
-    </Stack>
-  );
+const TopProperties = (props: TopPropertiesProps) => {
+	const { initialInput } = props;
+	const device = useDeviceDetect();
+	const [topProperties, setTopProperties] = useState<Property[]>([]);
+
+	/** APOLLO REQUESTS **/
+	/** HANDLERS **/
+
+	if (device === 'mobile') {
+		return (
+			<Stack className={'top-properties'}>
+				<Stack className={'container'}>
+					<Stack className={'info-box'}>
+						<span>Top properties</span>
+					</Stack>
+					<Stack className={'card-box'}>
+						<Swiper
+							className={'top-property-swiper'}
+							slidesPerView={'auto'}
+							centeredSlides={true}
+							spaceBetween={15}
+							modules={[Autoplay]}
+						>
+							{topProperties.map((property: Property) => {
+								return (
+									<SwiperSlide className={'top-property-slide'} key={property?._id}>
+										<TopPropertyCard property={property} />
+									</SwiperSlide>
+								);
+							})}
+						</Swiper>
+					</Stack>
+				</Stack>
+			</Stack>
+		);
+	} else {
+		return (
+			<Stack className={'top-properties'}>
+				<Stack className={'container'}>
+					<Stack className={'info-box'}>
+						<Box component={'div'} className={'left'}>
+							<span>Top properties</span>
+							<p>Check out our Top Properties</p>
+						</Box>
+						<Box component={'div'} className={'right'}>
+							<div className={'pagination-box'}>
+								<WestIcon className={'swiper-top-prev'} />
+								<div className={'swiper-top-pagination'}></div>
+								<EastIcon className={'swiper-top-next'} />
+							</div>
+						</Box>
+					</Stack>
+					<Stack className={'card-box'}>
+						<Swiper
+							className={'top-property-swiper'}
+							slidesPerView={'auto'}
+							spaceBetween={15}
+							modules={[Autoplay, Navigation, Pagination]}
+							navigation={{
+								nextEl: '.swiper-top-next',
+								prevEl: '.swiper-top-prev',
+							}}
+							pagination={{
+								el: '.swiper-top-pagination',
+							}}
+						>
+							{topProperties.map((property: Property) => {
+								return (
+									<SwiperSlide className={'top-property-slide'} key={property?._id}>
+										<TopPropertyCard property={property} />
+									</SwiperSlide>
+								);
+							})}
+						</Swiper>
+					</Stack>
+				</Stack>
+			</Stack>
+		);
+	}
+};
+
+TopProperties.defaultProps = {
+	initialInput: {
+		page: 1,
+		limit: 8,
+		sort: 'propertyRank',
+		direction: 'DESC',
+		search: {},
+	},
 };
 
 export default TopProperties;
